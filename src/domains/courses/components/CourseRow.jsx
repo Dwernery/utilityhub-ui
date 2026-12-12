@@ -1,7 +1,7 @@
-import { CheckCircle2, ExternalLink, Minus, Plus } from "lucide-react";
+import { ExternalLink, Minus, Plus } from "lucide-react";
 import { CourseCover } from "./CourseCover";
 import { ProgressBar } from "./ProgressBar";
-import { courseStatus } from "../utils/stats";
+import { courseStatus, percentLabel } from "../utils/stats";
 
 /**
  * One course in a compact row: cover, title and creator, then progress and −/+.
@@ -17,6 +17,11 @@ export function CourseRow({ course, onEdit, onStep }) {
   const count = (
     <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
       {course.completedLessons}/{course.totalLessons}
+    </span>
+  );
+  const pct = (
+    <span className="w-8 text-right text-xs font-semibold text-slate-500 tabular-nums whitespace-nowrap">
+      {percentLabel(course.completedLessons, course.totalLessons)}
     </span>
   );
 
@@ -43,12 +48,6 @@ export function CourseRow({ course, onEdit, onStep }) {
           >
             {course.title}
           </button>
-          {done && (
-            <CheckCircle2
-              className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0"
-              aria-label="Completed"
-            />
-          )}
           {course.url && (
             <a
               href={course.url}
@@ -74,17 +73,19 @@ export function CourseRow({ course, onEdit, onStep }) {
             className="h-1"
           />
           {count}
+          {pct}
         </div>
       </div>
 
       {/* Wider screens: progress in its own column. */}
-      <div className="hidden sm:flex items-center gap-2 w-40 flex-shrink-0">
+      <div className="hidden sm:flex items-center gap-2 w-48 flex-shrink-0">
         <ProgressBar
           completed={course.completedLessons}
           total={course.totalLessons}
           className="h-1.5"
         />
         <span className="w-14 text-right">{count}</span>
+        {pct}
       </div>
 
       <div className="flex items-center flex-shrink-0">
