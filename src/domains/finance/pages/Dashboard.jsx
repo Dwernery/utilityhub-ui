@@ -7,6 +7,7 @@ import { useNetWorthHistory } from "../hooks";
 import { Graph } from "../components/Graph";
 import { MonthlyTable } from "../components/MonthlyTable";
 import { AccountsModal } from "../components/AccountsModal";
+import { ImportBalancesModal } from "../components/ImportBalancesModal";
 
 export function Dashboard() {
   const {
@@ -21,6 +22,7 @@ export function Dashboard() {
   const years = useMemo(() => getYears(netWorthHistory), [netWorthHistory]);
   const [selectedYear, setSelectedYear] = useState(null);
   const [showAccounts, setShowAccounts] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const activeYear = selectedYear ?? years?.[years.length - 1] ?? null;
 
   if (isPending) return <LoadingState what="net worth" />;
@@ -42,6 +44,7 @@ export function Dashboard() {
           <HeroCard
             selectedYear={activeYear}
             onOpenAccounts={() => setShowAccounts(true)}
+            onImport={() => setShowImport(true)}
           />
         </div>
         <div className="h-64 sm:h-80 lg:h-auto lg:flex-1 lg:min-h-0">
@@ -56,6 +59,9 @@ export function Dashboard() {
         <MonthlyTable selectedYear={activeYear} />
       </div>
       {showAccounts && <AccountsModal onClose={() => setShowAccounts(false)} />}
+      {showImport && (
+        <ImportBalancesModal onClose={() => setShowImport(false)} />
+      )}
     </div>
   );
 }

@@ -75,6 +75,19 @@ export const useUpdateAccount = () =>
     [ACCOUNTS_KEY, NET_WORTH_HISTORY_KEY],
   );
 
+// Morgan Stanley import (web only; utility-hub-mobile has no mirror).
+export const useImportBalances = () =>
+  useInvalidating(
+    ({ date, entries }) => api.importBalances(date, entries),
+    [NET_WORTH_HISTORY_KEY],
+  );
+
+export const useUpdateImportMatch = () =>
+  useInvalidating(
+    ({ id, importMatch }) => api.updateImportMatch(id, importMatch),
+    [ACCOUNTS_KEY],
+  );
+
 // An initial balance changes the net-worth history too, so both are refetched.
 export const useCreateAccount = () =>
   useInvalidating(api.createAccount, [ACCOUNTS_KEY, NET_WORTH_HISTORY_KEY]);

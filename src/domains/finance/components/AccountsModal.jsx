@@ -102,6 +102,8 @@ export function AccountsModal({ onClose }) {
                             {account.accountType}
                             {account.archived &&
                               ` · ${account.category === "ASSET" ? "Asset" : "Liability"}`}
+                            {account.importMatch &&
+                              ` · Imports “${account.importMatch}”`}
                           </div>
                         </div>
                         <button

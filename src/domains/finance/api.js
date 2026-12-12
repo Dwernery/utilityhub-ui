@@ -44,6 +44,33 @@ export function copyPreviousMonthBalances(balanceDate) {
   });
 }
 
+/**
+ * Save several balances for one month (balanceDate, "YYYY-MM-01") at once:
+ * entries is [{ accountId, balance }]. All or nothing on the server.
+ * Used by the Morgan Stanley import (web only).
+ */
+export function importBalances(balanceDate, entries) {
+  return requestMaybeJson(`${BASE}/balances/${balanceDate}`, {
+    method: "PUT",
+    body: { balances: entries },
+    errorMessage: "Failed to save imported balances",
+    includeErrorDetail: true,
+  });
+}
+
+/**
+ * Set the text that finds an account on the pasted Morgan Stanley page
+ * (e.g. last four digits, "Empower"); empty clears it. Web only.
+ */
+export function updateImportMatch(id, importMatch) {
+  return requestJson(`${BASE}/accounts/${id}/import-match`, {
+    method: "PUT",
+    body: { importMatch: importMatch || null },
+    errorMessage: "Failed to update import match",
+    includeErrorDetail: true,
+  });
+}
+
 export function getAccounts() {
   return requestJson(`${BASE}/accounts`, {
     errorMessage: "Failed to fetch accounts",

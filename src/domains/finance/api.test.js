@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   copyPreviousMonthBalances,
   createAccount,
+  importBalances,
+  updateImportMatch,
   updateTransaction,
 } from "./api";
 
@@ -91,5 +93,35 @@ describe("updateTransaction", () => {
     await updateTransaction(5, "Gym", 45, true);
 
     expect(sentBody()).toEqual({ name: "Gym", amount: 45, paid: true });
+  });
+});
+
+describe("importBalances", () => {
+  it("PUTs every balance for the month in one request", async () => {
+    await importBalances("2026-12-01", [
+      { accountId: 1, balance: 10.5 },
+      { accountId: 2, balance: 20 },
+    ]);
+
+    expect(mockFetch.mock.calls[0][0]).toMatch(
+      /\/api\/finance\/balances\/2026-12-01$/,
+    );
+    expect(mockFetch.mock.calls[0][1].method).toBe("PUT");
+    expect(sentBody()).toEqual({
+      balances: [
+        { accountId: 1, balance: 10.5 },
+        { accountId: 2, balance: 20 },
+      ],
+    });
+  });
+});
+
+describe("updateImportMatch", () => {
+  it("sends null to clear the match", async () => {
+    await updateImportMatch(3, "");
+    expect(mockFetch.mock.calls[0][0]).toMatch(
+      /\/api\/finance\/accounts\/3\/import-match$/,
+    );
+    expect(sentBody()).toEqual({ importMatch: null });
   });
 });

@@ -4,6 +4,7 @@ import {
   TrendingDown,
   ChevronDown,
   Landmark,
+  ClipboardPaste,
 } from "lucide-react";
 import { useState } from "react";
 import { currencyFormatter as currencyFormatter } from "../utils/currency";
@@ -25,7 +26,7 @@ function StatItem({ label, value, valueClass = "text-white" }) {
   );
 }
 
-export function HeroCard({ selectedYear, onOpenAccounts }) {
+export function HeroCard({ selectedYear, onOpenAccounts, onImport }) {
   let { data: netWorthHistory } = useNetWorthHistory();
   const [showDetails, setShowDetails] = useState(false);
 
@@ -50,11 +51,22 @@ export function HeroCard({ selectedYear, onOpenAccounts }) {
           <span className="text-blue-100 text-[10px] md:text-xs font-medium uppercase tracking-wide">
             Net Worth
           </span>
+          {onImport && (
+            <button
+              type="button"
+              onClick={onImport}
+              title="Paste the Morgan Stanley Home page to update this month's balances"
+              className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold hover:cursor-pointer"
+            >
+              <ClipboardPaste size={14} />
+              Import
+            </button>
+          )}
           {onOpenAccounts && (
             <button
               type="button"
               onClick={onOpenAccounts}
-              className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold hover:cursor-pointer"
+              className={`${onImport ? "" : "ml-auto "}flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold hover:cursor-pointer`}
             >
               <Landmark size={14} />
               Accounts

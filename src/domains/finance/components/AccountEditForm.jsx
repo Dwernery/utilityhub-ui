@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Archive, ArchiveRestore } from "lucide-react";
-import { useUpdateAccount } from "../hooks";
+import { useUpdateAccount, useUpdateImportMatch } from "../hooks";
 import { assetTypeOptions } from "../utils/accounts";
 import { useToast } from "../../../context/ToastContext";
 
@@ -12,7 +12,8 @@ const LABEL = "block text-xs font-semibold text-slate-700";
  * Rename, retype and archive one account, inline. The category can't change
  * (asset ↔ liability would rewrite past net worth), so assets pick from the
  * standard types and liabilities type their own, as when creating.
- * Mirrors utility-hub-mobile's app/finances/account/[id].tsx.
+ * Mirrors utility-hub-mobile's app/finances/account/[id].tsx, except the
+ * Morgan Stanley match, which is web only (so is the import that uses it).
  *
  * @param {{ account: { id: number, accountName: string, accountType: string,
  *   category: "ASSET" | "LIABILITY", archived: boolean }, onDone: () => void }} props
@@ -20,14 +21,25 @@ const LABEL = "block text-xs font-semibold text-slate-700";
 export function AccountEditForm({ account, onDone }) {
   const addToast = useToast();
   const updateAccount = useUpdateAccount();
+  const updateImportMatch = useUpdateImportMatch();
   const [name, setName] = useState(account.accountName);
   const [type, setType] = useState(account.accountType);
+  const [importMatch, setImportMatch] = useState(account.importMatch ?? "");
   const isAsset = account.category === "ASSET";
-  const busy = updateAccount.isPending;
+  const busy = updateAccount.isPending || updateImportMatch.isPending;
 
-  const save = async (fields, message) => {
+  const save = async (fields, message, { withImportMatch = false } = {}) => {
     try {
       await updateAccount.mutateAsync({ id: account.id, ...fields });
+      if (
+        withImportMatch &&
+        importMatch.trim() !== (account.importMatch ?? "")
+      ) {
+        await updateImportMatch.mutateAsync({
+          id: account.id,
+          importMatch: importMatch.trim(),
+        });
+      }
       addToast(message, "success");
       onDone();
     } catch (err) {
@@ -45,6 +57,7 @@ export function AccountEditForm({ account, onDone }) {
         archived: account.archived,
       },
       "Account updated",
+      { withImportMatch: true },
     );
   };
 
@@ -104,8 +117,22 @@ export function AccountEditForm({ account, onDone }) {
           )}
         </label>
       </div>
+      <label className={LABEL}>
+        Morgan Stanley match
+        <input
+          type="text"
+          value={importMatch}
+          onChange={(e) => setImportMatch(e.target.value)}
+          placeholder="Last four digits, or a row label like Empower"
+          maxLength={50}
+          disabled={busy}
+          className={FIELD}
+        />
+      </label>
       <p className="text-xs text-slate-500">
-        The new name and type show in every month. Balances don’t change.
+        The new name and type show in every month. Balances don’t change. The
+        match finds this account when importing from Morgan Stanley; leave it
+        empty to skip the account.
       </p>
       <div className="flex gap-2 flex-wrap">
         <button
