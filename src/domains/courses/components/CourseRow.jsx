@@ -84,7 +84,7 @@ export function CourseRow({ course, onEdit, onStep }) {
           total={course.totalLessons}
           className="h-1.5"
         />
-        <span className="w-14 text-right">{count}</span>
+        <span className="w-14 flex justify-end">{count}</span>
         {pct}
       </div>
 
