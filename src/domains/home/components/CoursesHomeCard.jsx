@@ -1,13 +1,4 @@
-import {
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  GraduationCap,
-  Hourglass,
-  ListChecks,
-  Percent,
-  PlayCircle,
-} from "lucide-react";
+import { BookOpen, GraduationCap, ListChecks } from "lucide-react";
 import { useCourses } from "../../courses/hooks";
 import { coursesHomeStats, percentLabel } from "../../courses/utils/stats";
 import { CourseCover } from "../../courses/components/CourseCover";
@@ -67,28 +58,20 @@ export function CoursesHomeCard() {
       }
     >
       <StatsRow icon={ListChecks} label="Lessons">
-        <Stat icon={CheckCircle2} label="Done">
-          {overall.completedLessons.toLocaleString()}
-        </Stat>
-        <Stat icon={Hourglass} label="Left">
+        <Stat label="Done">{overall.completedLessons.toLocaleString()}</Stat>
+        <Stat label="Left">
           {(overall.totalLessons - overall.completedLessons).toLocaleString()}
         </Stat>
-        <Stat icon={Percent} label="Complete">
+        <Stat label="Complete">
           {percentLabel(overall.completedLessons, overall.totalLessons)}
         </Stat>
       </StatsRow>
 
       <div className="border-t border-slate-100 pt-2 mt-2">
         <StatsRow icon={GraduationCap} label="Courses">
-          <Stat icon={CheckCircle2} label="Finished">
-            {overall.coursesDone}
-          </Stat>
-          <Stat icon={PlayCircle} label="In progress">
-            {overall.coursesInProgress}
-          </Stat>
-          <Stat icon={Clock} label="In queue">
-            {overall.coursesNotStarted}
-          </Stat>
+          <Stat label="Finished">{overall.coursesDone}</Stat>
+          <Stat label="In progress">{overall.coursesInProgress}</Stat>
+          <Stat label="In queue">{overall.coursesNotStarted}</Stat>
         </StatsRow>
       </div>
 
@@ -163,12 +146,11 @@ function StatsRow({ icon: Icon, label, children }) {
   );
 }
 
-function Stat({ icon: Icon, label, children }) {
+function Stat({ label, children }) {
   return (
     <div>
-      <div className="flex items-center justify-center gap-1 text-lg font-bold text-slate-800 tabular-nums">
-        <Icon className="w-3.5 h-3.5 text-slate-400" />
-        <span>{children}</span>
+      <div className="text-lg font-bold text-slate-800 tabular-nums">
+        {children}
       </div>
       <div className="text-[11px] text-slate-400">{label}</div>
     </div>

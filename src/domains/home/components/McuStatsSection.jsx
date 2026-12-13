@@ -12,17 +12,14 @@ export function McuStatsSection({ label, stats }) {
       </div>
 
       <div className="grid grid-cols-3 text-center divide-x divide-slate-100">
-        {BREAKDOWN.map(
-          ({ key, doneKey, label: breakdownLabel, icon: Icon }) => (
-            <div key={key}>
-              <div className="flex items-center justify-center gap-1 text-lg font-bold text-slate-800">
-                <Icon className="w-3.5 h-3.5 text-slate-400" />
-                {stats[doneKey]}/{stats[key]}
-              </div>
-              <div className="text-[11px] text-slate-400">{breakdownLabel}</div>
+        {BREAKDOWN.map(({ key, doneKey, label: breakdownLabel }) => (
+          <div key={key}>
+            <div className="flex items-center justify-center gap-1 text-lg font-bold text-slate-800">
+              {stats[doneKey]}/{stats[key]}
             </div>
-          ),
-        )}
+            <div className="text-[11px] text-slate-400">{breakdownLabel}</div>
+          </div>
+        ))}
       </div>
     </div>
   );

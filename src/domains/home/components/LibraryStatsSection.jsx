@@ -1,4 +1,4 @@
-import { Book, BookOpen, CalendarDays, Star } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 export function LibraryStatsSection({ label, booksRead, pages, avgRating }) {
   return (
@@ -13,7 +13,6 @@ export function LibraryStatsSection({ label, booksRead, pages, avgRating }) {
       <div className="grid grid-cols-3 text-center divide-x divide-slate-100">
         <div>
           <div className="flex items-center justify-center gap-1 text-lg font-bold text-slate-800">
-            <Book className="w-3.5 h-3.5 text-slate-400" />
             {booksRead}
           </div>
           <div className="text-[11px] text-slate-400">Books</div>
@@ -21,7 +20,6 @@ export function LibraryStatsSection({ label, booksRead, pages, avgRating }) {
 
         <div>
           <div className="flex items-center justify-center gap-1 text-lg font-bold text-slate-800">
-            <BookOpen className="w-3.5 h-3.5 text-slate-400" />
             {pages.toLocaleString()}
           </div>
           <div className="text-[11px] text-slate-400">Pages</div>
@@ -29,7 +27,6 @@ export function LibraryStatsSection({ label, booksRead, pages, avgRating }) {
 
         <div>
           <div className="flex items-center justify-center gap-1 text-lg font-bold text-slate-800">
-            <Star className="w-3.5 h-3.5 text-slate-400" />
             {avgRating ?? "—"}
           </div>
           <div className="text-[11px] text-slate-400">Avg Rating</div>
