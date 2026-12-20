@@ -16,10 +16,7 @@ export function MonthlyTable({ selectedYear }) {
 
   return (
     <>
-      <div
-        className="w-full bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col h-full overflow-hidden"
-        role="table"
-      >
+      <div className="flex flex-col flex-1 min-h-0" role="table">
         <div
           className="grid grid-cols-3 bg-slate-50 border-b border-slate-200 flex-shrink-0"
           role="row"

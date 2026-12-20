@@ -2,6 +2,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  accountYearHistory,
+  chartStep,
+  compactMoney,
+  yearAccountChanges,
+} from "./accountChanges";
 import { addableAccounts, assetTypeOptions, groupAccounts } from "./accounts";
 import { parseMoney } from "./currency";
 import { financeHomeSummary } from "./homeSummary";
@@ -68,6 +74,10 @@ const IMPLEMENTATIONS = {
   getYearMetrics,
   getYearStats,
   buildMonthlyRows,
+  yearAccountChanges,
+  accountYearHistory,
+  compactMoney,
+  chartStep,
   monthAccounts,
   previousMonthToCopy,
   copyResultMessage,

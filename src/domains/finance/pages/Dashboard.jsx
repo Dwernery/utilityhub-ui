@@ -5,7 +5,7 @@ import { getYears } from "../utils/metrics";
 import { useState, useMemo } from "react";
 import { useNetWorthHistory } from "../hooks";
 import { Graph } from "../components/Graph";
-import { MonthlyTable } from "../components/MonthlyTable";
+import { YearBreakdown } from "../components/YearBreakdown";
 import { AccountsModal } from "../components/AccountsModal";
 import { ImportBalancesModal } from "../components/ImportBalancesModal";
 
@@ -56,7 +56,7 @@ export function Dashboard() {
         </div>
       </div>
       <div className="w-full lg:w-[28rem] flex-shrink-0">
-        <MonthlyTable selectedYear={activeYear} />
+        <YearBreakdown selectedYear={activeYear} />
       </div>
       {showAccounts && <AccountsModal onClose={() => setShowAccounts(false)} />}
       {showImport && (
