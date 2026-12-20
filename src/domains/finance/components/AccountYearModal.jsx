@@ -31,7 +31,17 @@ export function AccountYearModal({ accountId, year, onClose }) {
   );
   // A falling liability is good news.
   const sign = account?.category === "LIABILITY" ? -1 : 1;
-  const step = account ? chartStep(account.months.map((m) => m.balance)) : 1;
+  // Round gridlines: recharts would otherwise split the range into uneven steps.
+  const ticks = useMemo(() => {
+    if (!account) return [];
+    const balances = account.months.map((m) => m.balance);
+    const step = chartStep(balances);
+    let low = Math.floor(Math.min(...balances) / step) * step;
+    let high = Math.ceil(Math.max(...balances) / step) * step;
+    if (low === high) [low, high] = [low - step, high + step];
+    const count = Math.round((high - low) / step);
+    return Array.from({ length: count + 1 }, (_, i) => low + i * step);
+  }, [account]);
 
   return (
     <Modal
@@ -82,10 +92,9 @@ export function AccountYearModal({ accountId, year, onClose }) {
                   stroke="#64748b"
                   tick={{ fontSize: 12 }}
                   tickFormatter={compactMoney}
-                  domain={[
-                    (min) => Math.floor(min / step) * step,
-                    (max) => Math.ceil(max / step) * step,
-                  ]}
+                  ticks={ticks}
+                  domain={[ticks[0], ticks.at(-1)]}
+                  interval={0}
                 />
                 <Tooltip
                   contentStyle={{
