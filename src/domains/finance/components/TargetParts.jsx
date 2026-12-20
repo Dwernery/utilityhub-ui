@@ -515,105 +515,108 @@ export function TargetDetailModal({
   return (
     <Modal
       onClose={onClose}
-      panelClassName={`${PANEL} max-w-2xl max-h-[90dvh] overflow-y-auto`}
+      panelClassName={`${PANEL} max-w-2xl max-h-[90dvh] flex flex-col`}
     >
-      <div className="flex items-start gap-3 mb-4">
-        <KindIcon kind={target.kind} size={22} className="p-2.5" />
-        <div className="min-w-0 flex-1">
-          <h3 className="text-xl font-bold text-slate-800 truncate">
-            {target.name}
-          </h3>
-          <div className="text-sm text-slate-500">
-            {info.label} · {frequencyLabel(target.frequency).toLowerCase()}
-            {target.dueDate &&
-              ` · ${info.due.toLowerCase()} ${formatDate(target.dueDate)}`}
+      {/* Everything but the buttons scrolls, so they stay on screen. */}
+      <div className="min-h-0 overflow-y-auto -mx-5 px-5">
+        <div className="flex items-start gap-3 mb-4">
+          <KindIcon kind={target.kind} size={22} className="p-2.5" />
+          <div className="min-w-0 flex-1">
+            <h3 className="text-xl font-bold text-slate-800 truncate">
+              {target.name}
+            </h3>
+            <div className="text-sm text-slate-500">
+              {info.label} · {frequencyLabel(target.frequency).toLowerCase()}
+              {target.dueDate &&
+                ` · ${info.due.toLowerCase()} ${formatDate(target.dueDate)}`}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-3 gap-2 mb-3">
-        <Stat
-          label={target.kind === "CONTRIBUTION" ? "Contributed" : "Paid"}
-          value={formatMoney(progress.paid)}
-        />
-        <Stat
-          label="Left"
-          value={formatMoney(progress.remaining)}
-          done={progress.remaining === 0}
-        />
-        <Stat
-          label={target.kind === "CONTRIBUTION" ? "Limit" : "Target"}
-          value={formatMoney(target.targetAmount)}
-        />
-      </div>
-      <ProgressBar
-        kind={target.kind}
-        fraction={progress.fraction}
-        className="h-2.5"
-      />
-      {target.notes && (
-        <p className="text-sm text-slate-500 mt-2 whitespace-pre-line">
-          {target.notes}
-        </p>
-      )}
-
-      {payments.length > 0 && (
-        <div className="mt-4">
-          <TargetChart target={target} />
+        <div className="grid grid-cols-3 gap-2 mb-3">
+          <Stat
+            label={target.kind === "CONTRIBUTION" ? "Contributed" : "Paid"}
+            value={formatMoney(progress.paid)}
+          />
+          <Stat
+            label="Left"
+            value={formatMoney(progress.remaining)}
+            done={progress.remaining === 0}
+          />
+          <Stat
+            label={target.kind === "CONTRIBUTION" ? "Limit" : "Target"}
+            value={formatMoney(target.targetAmount)}
+          />
         </div>
-      )}
+        <ProgressBar
+          kind={target.kind}
+          fraction={progress.fraction}
+          className="h-2.5"
+        />
+        {target.notes && (
+          <p className="text-sm text-slate-500 mt-2 whitespace-pre-line">
+            {target.notes}
+          </p>
+        )}
 
-      <div className="flex items-center justify-between mt-4 mb-2">
-        <h4 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
-          {info.plural}
-        </h4>
-        <button
-          onClick={onLogPayment}
-          className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xs hover:cursor-pointer"
-        >
-          <Plus size={14} />
-          Log {info.payment.toLowerCase()}
-        </button>
+        {payments.length > 0 && (
+          <div className="mt-4">
+            <TargetChart target={target} />
+          </div>
+        )}
+
+        <div className="flex items-center justify-between mt-4 mb-2">
+          <h4 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
+            {info.plural}
+          </h4>
+          <button
+            onClick={onLogPayment}
+            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xs hover:cursor-pointer"
+          >
+            <Plus size={14} />
+            Log {info.payment.toLowerCase()}
+          </button>
+        </div>
+        {payments.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400">
+            Nothing logged yet.
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-100 border-y border-slate-100 max-h-72 overflow-y-auto">
+            {payments.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 py-2">
+                <span className="text-sm text-slate-500 w-28 shrink-0">
+                  {formatDate(p.paidOn)}
+                </span>
+                <span className="text-sm text-slate-500 flex-1 truncate">
+                  {p.note}
+                </span>
+                <span className="font-semibold text-slate-800 whitespace-nowrap">
+                  {formatMoney(p.amount)}
+                </span>
+                <span className="flex items-center gap-0.5">
+                  <button
+                    onClick={() => onEditPayment(p)}
+                    className="p-1 text-blue-600 hover:text-blue-700 hover:cursor-pointer"
+                    aria-label={`Edit ${formatDate(p.paidOn)} payment`}
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  <button
+                    onClick={() => onDeletePayment(p)}
+                    className="p-1 text-rose-600 hover:text-rose-700 hover:cursor-pointer"
+                    aria-label={`Delete ${formatDate(p.paidOn)} payment`}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      {payments.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-400">
-          Nothing logged yet.
-        </p>
-      ) : (
-        <ul className="divide-y divide-slate-100 border-y border-slate-100">
-          {payments.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 py-2">
-              <span className="text-sm text-slate-500 w-28 shrink-0">
-                {formatDate(p.paidOn)}
-              </span>
-              <span className="text-sm text-slate-500 flex-1 truncate">
-                {p.note}
-              </span>
-              <span className="font-semibold text-slate-800 whitespace-nowrap">
-                {formatMoney(p.amount)}
-              </span>
-              <span className="flex items-center gap-0.5">
-                <button
-                  onClick={() => onEditPayment(p)}
-                  className="p-1 text-blue-600 hover:text-blue-700 hover:cursor-pointer"
-                  aria-label={`Edit ${formatDate(p.paidOn)} payment`}
-                >
-                  <Pencil size={14} />
-                </button>
-                <button
-                  onClick={() => onDeletePayment(p)}
-                  className="p-1 text-rose-600 hover:text-rose-700 hover:cursor-pointer"
-                  aria-label={`Delete ${formatDate(p.paidOn)} payment`}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
 
-      <div className="flex flex-wrap items-center gap-2 mt-5">
+      <div className="flex flex-wrap items-center gap-2 pt-4 mt-1 border-t border-slate-100 shrink-0">
         <button
           onClick={onDelete}
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg font-semibold text-sm text-rose-600 hover:bg-rose-50 hover:cursor-pointer"
