@@ -1,4 +1,10 @@
-import { TrendingUp, DollarSign, BarChart3, ArrowLeft } from "lucide-react";
+import {
+  TrendingUp,
+  DollarSign,
+  BarChart3,
+  ArrowLeft,
+  Target,
+} from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 export function Header() {
@@ -22,6 +28,12 @@ export function Header() {
       label: "Income History",
       mobileLabel: "History",
       icon: TrendingUp,
+    },
+    {
+      id: "targets",
+      label: "Targets",
+      mobileLabel: "Targets",
+      icon: Target,
     },
   ];
   const activeTab =

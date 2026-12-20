@@ -89,6 +89,13 @@ export const routes = [
               "IncomeHistory",
             ),
           },
+          {
+            path: "targets",
+            lazy: lazyComponent(
+              () => import("./domains/finance/pages/Targets"),
+              "Targets",
+            ),
+          },
         ],
       },
       {

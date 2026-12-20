@@ -1,9 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
+  addTargetPayment,
   copyPreviousMonthBalances,
+  createTarget,
   createAccount,
   importBalances,
   updateImportMatch,
+  updateTargetPayment,
   updateTransaction,
 } from "./api";
 
@@ -123,5 +126,54 @@ describe("updateImportMatch", () => {
       /\/api\/finance\/accounts\/3\/import-match$/,
     );
     expect(sentBody()).toEqual({ importMatch: null });
+  });
+});
+
+describe("targets", () => {
+  it("creates a target with one POST of its fields", async () => {
+    const fields = {
+      name: "Roth 2026",
+      kind: "CONTRIBUTION",
+      targetAmount: 7500,
+      startDate: "2026-01-01",
+      dueDate: "2027-04-15",
+      notes: null,
+    };
+    await createTarget(fields);
+
+    expect(mockFetch.mock.calls[0][0]).toMatch(/\/api\/finance\/targets$/);
+    expect(mockFetch.mock.calls[0][1].method).toBe("POST");
+    expect(sentBody()).toEqual(fields);
+  });
+
+  it("logs a payment under its target", async () => {
+    await addTargetPayment(3, {
+      paidOn: "2026-11-01",
+      amount: 250,
+      note: null,
+    });
+
+    expect(mockFetch.mock.calls[0][0]).toMatch(
+      /\/api\/finance\/targets\/3\/payments$/,
+    );
+    expect(mockFetch.mock.calls[0][1].method).toBe("POST");
+    expect(sentBody()).toEqual({
+      paidOn: "2026-11-01",
+      amount: 250,
+      note: null,
+    });
+  });
+
+  it("edits a payment with a PUT to its own URL", async () => {
+    await updateTargetPayment(3, 9, {
+      paidOn: "2026-11-02",
+      amount: 260,
+      note: "late",
+    });
+
+    expect(mockFetch.mock.calls[0][0]).toMatch(
+      /\/api\/finance\/targets\/3\/payments\/9$/,
+    );
+    expect(mockFetch.mock.calls[0][1].method).toBe("PUT");
   });
 });

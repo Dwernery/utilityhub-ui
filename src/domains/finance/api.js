@@ -189,3 +189,68 @@ export function deleteIncomeSource(id) {
     includeErrorDetail: true,
   });
 }
+
+// ── Targets (debts, contribution limits, bills) ───────────────────────────
+
+/** Every target with its payments, newest payment first. */
+export function getTargets() {
+  return requestJson(`${BASE}/targets`, {
+    errorMessage: "Failed to fetch targets",
+  });
+}
+
+/** fields: { name, kind, targetAmount, startDate, dueDate, notes } (see targetFormToRequest). */
+export function createTarget(fields) {
+  return requestJson(`${BASE}/targets`, {
+    method: "POST",
+    body: fields,
+    errorMessage: "Failed to create target",
+    includeErrorDetail: true,
+  });
+}
+
+/** Replaces the target's fields; its payments are kept. */
+export function updateTarget(id, fields) {
+  return requestJson(`${BASE}/targets/${id}`, {
+    method: "PUT",
+    body: fields,
+    errorMessage: "Failed to update target",
+    includeErrorDetail: true,
+  });
+}
+
+/** Deletes the target and every payment logged against it. */
+export function deleteTarget(id) {
+  return requestMaybeJson(`${BASE}/targets/${id}`, {
+    method: "DELETE",
+    errorMessage: "Failed to delete target",
+    includeErrorDetail: true,
+  });
+}
+
+/** payment: { paidOn, amount, note } (see paymentFormToRequest). */
+export function addTargetPayment(targetId, payment) {
+  return requestJson(`${BASE}/targets/${targetId}/payments`, {
+    method: "POST",
+    body: payment,
+    errorMessage: "Failed to log payment",
+    includeErrorDetail: true,
+  });
+}
+
+export function updateTargetPayment(targetId, paymentId, payment) {
+  return requestJson(`${BASE}/targets/${targetId}/payments/${paymentId}`, {
+    method: "PUT",
+    body: payment,
+    errorMessage: "Failed to update payment",
+    includeErrorDetail: true,
+  });
+}
+
+export function deleteTargetPayment(targetId, paymentId) {
+  return requestMaybeJson(`${BASE}/targets/${targetId}/payments/${paymentId}`, {
+    method: "DELETE",
+    errorMessage: "Failed to delete payment",
+    includeErrorDetail: true,
+  });
+}

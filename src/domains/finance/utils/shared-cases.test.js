@@ -27,6 +27,24 @@ import {
   previousMonthToCopy,
   transactionTotals,
 } from "./monthly";
+import {
+  chartTicks,
+  defaultFrequency,
+  emptyTargetForm,
+  FREQUENCIES,
+  formatMoney,
+  frequencyLabel,
+  groupTargets,
+  newPaymentForm,
+  paymentFormToRequest,
+  paymentToForm,
+  TARGET_KINDS,
+  targetChartSeries,
+  targetFormToRequest,
+  targetProgress,
+  targetsSummary,
+  targetToForm,
+} from "./targets";
 
 // Runs shared-cases.json, the input → output cases utility-hub-mobile runs too
 // (src/lib/finance/utils/shared-cases.test.ts), so the two ports can't drift.
@@ -55,8 +73,28 @@ const IMPLEMENTATIONS = {
   copyResultMessage,
   transactionTotals,
   financeHomeSummary,
+  targetProgress,
+  groupTargets,
+  targetsSummary,
+  targetChartSeries,
+  targetFormToRequest,
+  paymentFormToRequest,
+  formatMoney,
+  frequencyLabel,
+  chartTicks,
+  defaultFrequency,
+  emptyTargetForm,
+  newPaymentForm,
+  paymentToForm,
+  targetToForm,
 };
-const CONSTANTS = { ASSET_TYPES, MONTH_LABELS, PRIOR_YEAR_ENDING_BALANCES };
+const CONSTANTS = {
+  ASSET_TYPES,
+  MONTH_LABELS,
+  PRIOR_YEAR_ENDING_BALANCES,
+  TARGET_KINDS,
+  FREQUENCIES,
+};
 
 const casesPath = fileURLToPath(
   new URL("./shared-cases.json", import.meta.url),
@@ -98,9 +136,10 @@ describe("shared finance cases", () => {
     vi.setSystemTime(new Date(file.now));
   });
   afterAll(() => {
+    // Recompute before the real clock comes back: cases run at `now`.
+    if (updating) for (const c of file.cases) c.expected = run(c);
     vi.useRealTimers();
     if (!updating) return;
-    for (const c of file.cases) c.expected = run(c);
     const out = `${JSON.stringify(file, null, 2)}\n`;
     writeFileSync(casesPath, out);
     if (existsSync(mobileCopyPath)) writeFileSync(mobileCopyPath, out);
