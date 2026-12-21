@@ -272,12 +272,16 @@ export function IncomeHistory() {
                 <div className="flex items-center gap-0.5 flex-shrink-0">
                   <button
                     onClick={() => openEditForm(source)}
+                    aria-label={`Edit ${source.name}`}
+                    title="Edit"
                     className="p-1 text-blue-600 hover:text-blue-700 hover:cursor-pointer"
                   >
                     <Edit2 size={14} />
                   </button>
                   <button
                     onClick={() => handleDelete(source)}
+                    aria-label={`Delete ${source.name}`}
+                    title="Delete"
                     className="p-1 text-rose-600 hover:text-rose-700 hover:cursor-pointer"
                   >
                     <Trash2 size={14} />

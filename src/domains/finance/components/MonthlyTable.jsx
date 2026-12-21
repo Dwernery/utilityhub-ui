@@ -63,6 +63,11 @@ export function MonthlyTable({ selectedYear }) {
               >
                 <div className="flex items-center gap-1 sm:gap-2">
                   {month.month}
+                  {month.isCurrentMonth && month.hasData && (
+                    <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-amber-700">
+                      MTD
+                    </span>
+                  )}
                   {month.hasData && (
                     <ChevronRight
                       className="text-slate-300 group-hover:text-blue-600 hidden sm:block"

@@ -8,13 +8,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useMemo } from "react";
 import { currencyFormatter } from "../utils/currency";
+import { chartStep, compactMoney } from "../utils/accountChanges";
 import { BREAKPOINTS, useMediaQuery } from "../../../lib/useMediaQuery";
 
 const SELECTED = "#059669"; // emerald-600, the page's accent
 const OTHER = "#a7f3d0"; // emerald-200
-
-const fmtThousands = (v) => "$" + Math.round(v / 1000) + "k";
 
 /**
  * Total income for every year, with the selected year highlighted. Clicking a
@@ -25,6 +25,13 @@ const fmtThousands = (v) => "$" + Math.round(v / 1000) + "k";
  */
 export function IncomeByYearChart({ data, selectedYear, onSelectYear }) {
   const isPhone = !useMediaQuery(BREAKPOINTS.md);
+  // Round gridlines from $0: recharts would otherwise pick steps like $45k.
+  const ticks = useMemo(() => {
+    const max = Math.max(0, ...data.map((d) => d.total));
+    const step = chartStep([0, max]);
+    const count = Math.max(1, Math.ceil(max / step));
+    return Array.from({ length: count + 1 }, (_, i) => i * step);
+  }, [data]);
 
   return (
     <div className="flex flex-col h-full bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xl">
@@ -49,7 +56,10 @@ export function IncomeByYearChart({ data, selectedYear, onSelectYear }) {
             />
             <YAxis
               stroke="#64748b"
-              tickFormatter={fmtThousands}
+              tickFormatter={compactMoney}
+              ticks={ticks}
+              domain={[0, ticks.at(-1)]}
+              interval={0}
               tick={{ fontSize: isPhone ? 11 : 12 }}
             />
             <Tooltip

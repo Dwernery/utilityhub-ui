@@ -454,12 +454,15 @@ export function IncomeExpenses() {
                             </span>
                             <button
                               onClick={() => handleEditClick(transaction)}
+                              aria-label={`Edit ${transaction.name}`}
+                              title="Edit"
                               className="p-1 text-blue-600 hover:text-blue-700 ml-2"
                             >
                               <Edit2 size={14} />
                             </button>
                             <button
                               onClick={() => handleDelete(transaction)}
+                              aria-label={`Delete ${transaction.name}`}
                               disabled={isSaving}
                               className="p-1 text-rose-600 hover:text-rose-700 disabled:opacity-50"
                               title="Delete"
