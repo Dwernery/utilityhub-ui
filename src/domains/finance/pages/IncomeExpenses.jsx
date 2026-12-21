@@ -236,7 +236,8 @@ export function IncomeExpenses() {
           </div>
         </div>
         <div
-          className={`bg-gradient-to-br ${netIncome >= 0 ? "from-blue-500 to-blue-600" : "from-orange-500 to-orange-600"} rounded-lg md:rounded-xl p-2 md:p-3 shadow-lg text-center`}
+          className={`bg-gradient-to-br ${netCashFlow >= 0 ? "from-blue-500 to-blue-600" : "from-orange-500 to-orange-600"} rounded-lg md:rounded-xl p-2 md:p-3 shadow-lg text-center`}
+          title="Cash items only. Non-cash items are left out."
         >
           <div className="text-blue-100 text-xs font-medium uppercase tracking-wide mb-0.5">
             Net Cash Flow
@@ -287,7 +288,7 @@ export function IncomeExpenses() {
           <button
             onClick={handleClearAllPaid}
             disabled={isSaving}
-            className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg font-semibold text-xs"
+            className="flex items-center gap-2 px-3 py-1.5 border border-slate-300 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 rounded-lg font-semibold text-xs"
             title="Clear paid status from all transactions"
           >
             <X size={14} />
@@ -436,6 +437,14 @@ export function IncomeExpenses() {
                             >
                               {transaction.name}
                             </span>
+                            {!transaction.cash && (
+                              <span
+                                className="flex-shrink-0 px-1.5 py-0.5 rounded bg-white/70 border border-slate-200 text-[10px] font-semibold uppercase tracking-wide text-slate-500"
+                                title="Not counted in Net Cash Flow"
+                              >
+                                Non-cash
+                              </span>
+                            )}
                           </div>
                           <div className="flex items-center gap-2">
                             <span
