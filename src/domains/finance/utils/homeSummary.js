@@ -8,6 +8,8 @@ import { byDate, isoYear, previousMonthIso } from "../../../lib/dates";
  *   (before this year has one, last year's latest)
  * - dollarChange / percentChange: vs. the previous year's December snapshot
  * - projectedNetWorth: netWorth + unpaid income − unpaid expenses
+ * - projectedDollarChange / projectedPercentChange: projectedNetWorth vs. the
+ *   last complete month, so the whole month's change and not just what's unpaid
  * - accountChanges: non-liability accounts in the latest snapshot vs. the
  *   calendar month before it (change/percentChange null when it had none)
  */
@@ -54,6 +56,7 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
       dollarChange: 0,
       percentChange: 0,
       projectedNetWorth: 0,
+      projectedDollarChange: 0,
       projectedPercentChange: 0,
       accountChanges,
     };
@@ -74,14 +77,20 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
     else if (t.transactionType === "EXPENSE") unpaidExpenses += t.amount;
   }
   const projectedNetWorth = netWorth + unpaidIncome - unpaidExpenses;
+  const lastComplete = upToNow
+    .filter((e) => e.date.slice(0, 7) < thisMonth)
+    .at(-1);
+  const projectedFrom = (lastComplete ?? headline).netWorth;
+  const projectedDollarChange = projectedNetWorth - projectedFrom;
   const projectedPercentChange =
-    netWorth !== 0 ? ((projectedNetWorth - netWorth) / netWorth) * 100 : 0;
+    projectedFrom !== 0 ? (projectedDollarChange / projectedFrom) * 100 : 0;
 
   return {
     netWorth,
     dollarChange,
     percentChange,
     projectedNetWorth,
+    projectedDollarChange,
     projectedPercentChange,
     accountChanges,
   };

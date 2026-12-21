@@ -57,7 +57,20 @@ describe("financeHomeSummary", () => {
     );
 
     expect(s.projectedNetWorth).toBe(1700); // 1300 + 500 - 100; paid items already counted
-    expect(s.projectedPercentChange).toBeCloseTo((400 / 1300) * 100);
+    expect(s.projectedDollarChange).toBe(500); // vs October's 1200, the last complete month
+    expect(s.projectedPercentChange).toBeCloseTo((500 / 1200) * 100);
+  });
+
+  it("compares January's projection with last December", () => {
+    const s = financeHomeSummary(
+      [entry("2025-12-01", 1000), entry("2026-01-01", 1100)],
+      [tx("INCOME", 50, false)],
+      new Date(2026, 0, 15),
+    );
+
+    expect(s.projectedNetWorth).toBe(1150);
+    expect(s.projectedDollarChange).toBe(150);
+    expect(s.projectedPercentChange).toBeCloseTo(15);
   });
 
   it("compares each non-liability account with the month before the latest snapshot", () => {

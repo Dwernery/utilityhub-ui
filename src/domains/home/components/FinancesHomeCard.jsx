@@ -196,13 +196,13 @@ export function FinancesHomeCard() {
               <div>
                 <div
                   className={`text-base font-bold tabular-nums ${
-                    stats.projectedNetWorth - stats.netWorth >= 0
+                    stats.projectedDollarChange >= 0
                       ? "text-emerald-600"
                       : "text-rose-600"
                   }`}
                 >
                   {projected(
-                    `${stats.projectedNetWorth - stats.netWorth >= 0 ? "+" : "-"}${formatCurrency(Math.abs(stats.projectedNetWorth - stats.netWorth))}`,
+                    `${stats.projectedDollarChange >= 0 ? "+" : "-"}${formatCurrency(Math.abs(stats.projectedDollarChange))}`,
                   )}
                 </div>
                 <div className="text-[11px] text-slate-400">Change $</div>
