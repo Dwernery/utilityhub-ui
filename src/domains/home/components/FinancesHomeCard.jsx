@@ -78,9 +78,6 @@ export function FinancesHomeCard() {
   }
 
   const latestMonth = MONTH_LABELS[isoMonth(todayIso()) - 1];
-  const current = stats.currentLabel
-    ? `Current (${stats.currentLabel})`
-    : "Current";
 
   const retryAll = () => {
     refetch();
@@ -118,7 +115,7 @@ export function FinancesHomeCard() {
     >
       {/* Year Net Worth Header - Mobile Only */}
       <div className="md:hidden mb-2">
-        <div className="text-xs text-slate-500 font-semibold">{current}</div>
+        <div className="text-xs text-slate-500 font-semibold">Current</div>
       </div>
 
       {/* Content: Graph left, Data right */}
@@ -143,7 +140,7 @@ export function FinancesHomeCard() {
           {/* Current Year Overview */}
           <div>
             <div className="hidden md:block text-xs text-slate-500 font-semibold mb-2">
-              {current}
+              Current
             </div>
 
             <div className="grid grid-cols-3 text-center md:divide-x divide-slate-100 gap-2">
