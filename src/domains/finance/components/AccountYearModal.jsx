@@ -164,8 +164,9 @@ export function AccountYearModal({ accountId, year, onClose }) {
                     className="px-3 sm:px-5 py-2 text-sm font-semibold text-slate-700"
                   >
                     {m.month}
+                    {m.soFar && " "}
                     {m.soFar && (
-                      <span className="ml-1 text-xs font-medium text-slate-400">
+                      <span className="text-xs font-medium text-slate-400">
                         so far
                       </span>
                     )}

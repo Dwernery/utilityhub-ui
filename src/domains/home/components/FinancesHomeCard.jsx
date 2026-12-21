@@ -4,7 +4,7 @@ import { lazy, Suspense, useMemo } from "react";
 import { currencyFormatter } from "../../finance/utils/currency";
 import { financeHomeSummary } from "../../finance/utils/homeSummary";
 import { MONTH_LABELS } from "../../finance/utils/metrics";
-import { isoMonth, previousMonthIso, todayIso } from "../../../lib/dates";
+import { isoMonth, todayIso } from "../../../lib/dates";
 import { BREAKPOINTS, useMediaQuery } from "../../../lib/useMediaQuery";
 import { LoadError } from "../../../components/LoadError";
 import { RefreshNotice, UtilityCard } from "./UtilityCard";
@@ -77,10 +77,10 @@ export function FinancesHomeCard() {
     );
   }
 
-  const today = todayIso();
-  const latestMonth = MONTH_LABELS[isoMonth(today) - 1];
-  // previousMonthIso, not setMonth(-1): on Mar 31 that gives "Feb 31" = Mar 3.
-  const priorMonth = MONTH_LABELS[isoMonth(previousMonthIso(today)) - 1];
+  const latestMonth = MONTH_LABELS[isoMonth(todayIso()) - 1];
+  const current = stats.currentLabel
+    ? `Current (${stats.currentLabel})`
+    : "Current";
 
   const retryAll = () => {
     refetch();
@@ -118,9 +118,7 @@ export function FinancesHomeCard() {
     >
       {/* Year Net Worth Header - Mobile Only */}
       <div className="md:hidden mb-2">
-        <div className="text-xs text-slate-500 font-semibold">
-          Current ({priorMonth})
-        </div>
+        <div className="text-xs text-slate-500 font-semibold">{current}</div>
       </div>
 
       {/* Content: Graph left, Data right */}
@@ -145,7 +143,7 @@ export function FinancesHomeCard() {
           {/* Current Year Overview */}
           <div>
             <div className="hidden md:block text-xs text-slate-500 font-semibold mb-2">
-              Current ({priorMonth})
+              {current}
             </div>
 
             <div className="grid grid-cols-3 text-center md:divide-x divide-slate-100 gap-2">

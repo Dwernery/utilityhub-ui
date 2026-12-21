@@ -1,4 +1,10 @@
-import { byDate, isoYear, previousMonthIso } from "../../../lib/dates";
+import {
+  byDate,
+  isoMonth,
+  isoYear,
+  previousMonthIso,
+} from "../../../lib/dates";
+import { MONTH_LABELS } from "./metrics";
 
 /**
  * Numbers for the home page's Finances card. Mirrors utility-hub-mobile's
@@ -6,6 +12,8 @@ import { byDate, isoYear, previousMonthIso } from "../../../lib/dates";
  *
  * - netWorth: the latest month this year, the current one so far included
  *   (before this year has one, last year's latest)
+ * - currentLabel: the month netWorth is from, "December so far" for the
+ *   current month (null with no data)
  * - dollarChange / percentChange: vs. the previous year's December snapshot
  * - projectedNetWorth: netWorth + unpaid income − unpaid expenses
  * - accountChanges: non-liability accounts in the latest snapshot vs. the
@@ -56,10 +64,14 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
       projectedNetWorth: 0,
       projectedPercentChange: 0,
       accountChanges,
+      currentLabel: null,
     };
   }
 
   const netWorth = headline.netWorth;
+  const currentLabel = `${MONTH_LABELS[isoMonth(headline.date) - 1]}${
+    headline.date.slice(0, 7) === thisMonth ? " so far" : ""
+  }`;
   const prevYearEnd = all.find((e) => e.date === `${currentYear - 1}-12-01`);
   const prevYearEndNetWorth = prevYearEnd?.netWorth || netWorth;
   const dollarChange = netWorth - prevYearEndNetWorth;
@@ -84,5 +96,6 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
     projectedNetWorth,
     projectedPercentChange,
     accountChanges,
+    currentLabel,
   };
 }
