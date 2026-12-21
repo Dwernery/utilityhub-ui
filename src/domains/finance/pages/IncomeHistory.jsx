@@ -51,7 +51,10 @@ export function IncomeHistory() {
 
   const sources = getSourcesForYear(incomeSources, activeYear);
   const total = getYearTotal(incomeSources, activeYear);
-  const { change, changePercent } = getIncomeYoY(incomeSources, activeYear);
+  const { change, changePercent, hasPrevious, firstYear } = getIncomeYoY(
+    incomeSources,
+    activeYear,
+  );
   // Only years with saved sources; a just-added empty year has no bar yet.
   const yearTotals = useMemo(
     () =>
@@ -291,25 +294,33 @@ export function IncomeHistory() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 items-center pt-3">
-            <div className="text-xs sm:text-sm text-slate-400">
-              vs {activeYear - 1}
+          {!hasPrevious ? (
+            <div className="pt-3 text-xs sm:text-sm text-slate-400">
+              {firstYear
+                ? "First year recorded"
+                : `No income recorded for ${activeYear - 1}`}
             </div>
-            <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-              {change >= 0 ? (
-                <TrendingUp className="text-emerald-600" size={16} />
-              ) : (
-                <TrendingDown className="text-rose-600" size={16} />
-              )}
-              <span
-                className={`font-semibold ${change >= 0 ? "text-emerald-600" : "text-rose-600"}`}
-              >
-                {change >= 0 ? "+" : ""}
-                {currencyFormatter.format(change)} ({change >= 0 ? "+" : "-"}
-                {Math.abs(changePercent).toFixed(1)}%)
-              </span>
+          ) : (
+            <div className="grid grid-cols-2 items-center pt-3">
+              <div className="text-xs sm:text-sm text-slate-400">
+                vs {activeYear - 1}
+              </div>
+              <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                {change >= 0 ? (
+                  <TrendingUp className="text-emerald-600" size={16} />
+                ) : (
+                  <TrendingDown className="text-rose-600" size={16} />
+                )}
+                <span
+                  className={`font-semibold ${change >= 0 ? "text-emerald-600" : "text-rose-600"}`}
+                >
+                  {change >= 0 ? "+" : ""}
+                  {currencyFormatter.format(change)} ({change >= 0 ? "+" : "-"}
+                  {Math.abs(changePercent).toFixed(1)}%)
+                </span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {yearTotals.length > 0 && (

@@ -23,6 +23,17 @@ export const getIncomeYoY = (incomeSources, year) => {
   const prevTotal = getYearTotal(incomeSources, year - 1);
   const change = currentTotal - prevTotal;
   const changePercent = prevTotal !== 0 ? (change / prevTotal) * 100 : 0;
+  // No sources the year before: nothing to compare against. firstYear means
+  // no earlier year has any, i.e. this is where the record starts.
+  const hasPrevious = getSourcesForYear(incomeSources, year - 1).length > 0;
+  const firstYear = !(incomeSources || []).some((source) => source.year < year);
 
-  return { currentTotal, prevTotal, change, changePercent };
+  return {
+    currentTotal,
+    prevTotal,
+    change,
+    changePercent,
+    hasPrevious,
+    firstYear,
+  };
 };
