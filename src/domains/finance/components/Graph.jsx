@@ -10,6 +10,8 @@ import {
 import { getMonthlyChartData } from "../utils/metrics";
 import { useNetWorthHistory } from "../hooks";
 import { currencyFormatter } from "../utils/currency";
+import { soFarSeries } from "../utils/soFarSeries";
+import { SoFarDot, SoFarTooltip } from "./soFarChart";
 import { BREAKPOINTS, useMediaQuery } from "../../../lib/useMediaQuery";
 
 export function Graph({ years, selectedYear, onSelectYear, flat = false }) {
@@ -41,7 +43,13 @@ export function Graph({ years, selectedYear, onSelectYear, flat = false }) {
       <div className="flex-1 min-h-0">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
-            data={getMonthlyChartData(netWorthHistory, selectedYear)}
+            data={soFarSeries(
+              getMonthlyChartData(netWorthHistory, selectedYear).map((d) => ({
+                label: d.month,
+                value: d.netWorth,
+                soFar: d.isCurrentMonth,
+              })),
+            )}
             margin={{
               top: 5,
               right: 20,
@@ -51,7 +59,7 @@ export function Graph({ years, selectedYear, onSelectYear, flat = false }) {
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
             <XAxis
-              dataKey={"month"}
+              dataKey="label"
               stroke="#64748b"
               tick={{ fontSize: isPhone ? 11 : 12 }}
               interval={showEveryOtherLabel ? 1 : 0}
@@ -67,22 +75,31 @@ export function Graph({ years, selectedYear, onSelectYear, flat = false }) {
               ]}
             />
             <Tooltip
-              contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #e2e8f0",
-                borderRadius: "8px",
-                color: "#1e293b",
-                boxShadow: "0 4px 6px -1px rgba(0,0,0,.1)",
-              }}
-              formatter={(v) => [currencyFormatter.format(v), "Net Worth"]}
+              content={
+                <SoFarTooltip
+                  name="Net Worth"
+                  format={(v) => currencyFormatter.format(v)}
+                />
+              }
             />
             <Line
               type="monotone"
-              dataKey="netWorth"
+              dataKey="done"
               stroke="#3b82f6"
               strokeWidth={isPhone ? 2 : 3}
               dot={{ fill: "#3b82f6", r: isPhone ? 3 : 5 }}
               activeDot={{ r: isPhone ? 5 : 8 }}
+            />
+            {/* The current month, so far: dashed, with a hollow point. */}
+            <Line
+              type="monotone"
+              dataKey="soFar"
+              stroke="#3b82f6"
+              strokeWidth={isPhone ? 2 : 3}
+              strokeDasharray="6 5"
+              dot={<SoFarDot r={isPhone ? 3 : 5} color="#3b82f6" />}
+              activeDot={{ r: isPhone ? 5 : 8 }}
+              isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>

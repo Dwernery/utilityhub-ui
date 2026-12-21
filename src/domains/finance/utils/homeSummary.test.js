@@ -37,15 +37,15 @@ const history = [
 ];
 
 describe("financeHomeSummary", () => {
-  it("uses the latest complete month, compared with last December", () => {
+  it("uses the latest month, the current one so far, compared with last December", () => {
     const s = financeHomeSummary(history, [], now);
 
-    expect(s.netWorth).toBe(1200); // October, not the in-progress November
-    expect(s.dollarChange).toBe(200);
-    expect(s.percentChange).toBeCloseTo(20);
+    expect(s.netWorth).toBe(1300); // November so far
+    expect(s.dollarChange).toBe(300);
+    expect(s.percentChange).toBeCloseTo(30);
   });
 
-  it("projects from the latest snapshot plus unpaid income minus unpaid expenses", () => {
+  it("projects from net worth plus unpaid income minus unpaid expenses", () => {
     const s = financeHomeSummary(
       history,
       [
@@ -57,7 +57,7 @@ describe("financeHomeSummary", () => {
     );
 
     expect(s.projectedNetWorth).toBe(1700); // 1300 + 500 - 100; paid items already counted
-    expect(s.projectedPercentChange).toBeCloseTo((500 / 1200) * 100);
+    expect(s.projectedPercentChange).toBeCloseTo((400 / 1300) * 100);
   });
 
   it("compares each non-liability account with the month before the latest snapshot", () => {

@@ -17,6 +17,8 @@ import {
   compactMoney,
 } from "../utils/accountChanges";
 import { currencyFormatter } from "../utils/currency";
+import { soFarSeries } from "../utils/soFarSeries";
+import { SoFarDot, SoFarTooltip } from "./soFarChart";
 
 const COLUMNS = "grid grid-cols-3 items-center";
 const HEAD =
@@ -75,15 +77,18 @@ export function AccountYearModal({ accountId, year, onClose }) {
           <div className="h-56 px-2 pt-4">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
-                data={account.months.map((m) => ({
-                  month: m.month.slice(0, 3),
-                  balance: m.balance,
-                }))}
+                data={soFarSeries(
+                  account.months.map((m) => ({
+                    label: m.month.slice(0, 3),
+                    value: m.balance,
+                    soFar: m.soFar,
+                  })),
+                )}
                 margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis
-                  dataKey="month"
+                  dataKey="label"
                   stroke="#64748b"
                   tick={{ fontSize: 12 }}
                   padding={{ left: 16, right: 16 }}
@@ -97,21 +102,31 @@ export function AccountYearModal({ accountId, year, onClose }) {
                   interval={0}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#fff",
-                    border: "1px solid #e2e8f0",
-                    borderRadius: "8px",
-                    color: "#1e293b",
-                  }}
-                  formatter={(v) => [currencyFormatter.format(v), "Balance"]}
+                  content={
+                    <SoFarTooltip
+                      name="Balance"
+                      format={(v) => currencyFormatter.format(v)}
+                    />
+                  }
                 />
                 <Line
                   type="monotone"
-                  dataKey="balance"
+                  dataKey="done"
                   stroke="#3b82f6"
                   strokeWidth={3}
                   dot={{ fill: "#3b82f6", r: 4 }}
                   activeDot={{ r: 6 }}
+                />
+                {/* The current month, so far: dashed, with a hollow point. */}
+                <Line
+                  type="monotone"
+                  dataKey="soFar"
+                  stroke="#3b82f6"
+                  strokeWidth={3}
+                  strokeDasharray="6 5"
+                  dot={<SoFarDot r={4} color="#3b82f6" />}
+                  activeDot={{ r: 6 }}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -149,6 +164,11 @@ export function AccountYearModal({ accountId, year, onClose }) {
                     className="px-3 sm:px-5 py-2 text-sm font-semibold text-slate-700"
                   >
                     {m.month}
+                    {m.soFar && (
+                      <span className="ml-1 text-xs font-medium text-slate-400">
+                        so far
+                      </span>
+                    )}
                   </div>
                   <div
                     role="cell"

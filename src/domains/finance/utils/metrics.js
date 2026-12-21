@@ -24,19 +24,20 @@ export const MONTH_LABELS = [
   "December",
 ];
 
-/** Exclude the in-progress current month. */
-const excludeCurrentMonth = (entries) => {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1; // 1-indexed
-  return entries.filter(
-    (entry) =>
-      !(
-        isoYear(entry.date) === currentYear &&
-        isoMonth(entry.date) === currentMonth
-      ),
-  );
-};
+const monthKey = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+/** Whether an entry is the in-progress current month. */
+export const isCurrentMonth = (entry, now = new Date()) =>
+  entry.date.slice(0, 7) === monthKey(now);
+
+/**
+ * Entries up to and including the current month (there shouldn't be later
+ * ones). Headline figures use the current month as it stands ("so far"); the
+ * per-month stats leave it out, since a part month isn't comparable.
+ */
+const upToNow = (entries, now = new Date()) =>
+  entries.filter((entry) => entry.date.slice(0, 7) <= monthKey(now));
 
 export const getYears = (netWorthHistory) => {
   if (!netWorthHistory || netWorthHistory.length === 0) return [];
@@ -47,13 +48,14 @@ export const getYears = (netWorthHistory) => {
 
 export const getMonthlyChartData = (netWorthHistory, year) => {
   if (!netWorthHistory || netWorthHistory.length === 0) return [];
-  return excludeCurrentMonth(
+  return upToNow(
     netWorthHistory.filter((entry) => isoYear(entry.date) === year),
   )
     .sort(byDate)
     .map((entry) => ({
       month: MONTH_LABELS[isoMonth(entry.date) - 1],
       netWorth: entry.netWorth,
+      isCurrentMonth: isCurrentMonth(entry),
     }));
 };
 
@@ -77,8 +79,8 @@ export const getYearMetrics = (netWorthHistory, selectedYear) => {
     };
   }
 
-  // Last entry for the selected year, excluding current month
-  const yearEntries = excludeCurrentMonth(
+  // Latest entry for the selected year, the current month (so far) included
+  const yearEntries = upToNow(
     netWorthHistory.filter((entry) => isoYear(entry.date) === selectedYear),
   ).sort(byDate);
   const lastYearEntry = yearEntries.at(-1);
@@ -118,18 +120,25 @@ export const getYearStats = (netWorthHistory, selectedYear) => {
   };
   if (!netWorthHistory || !selectedYear) return empty;
 
-  const entries = excludeCurrentMonth(
+  // High and low include the current month so far; the per-month figures
+  // (best, worst, averages) use complete months only.
+  const entries = upToNow(
     netWorthHistory.filter((entry) => isoYear(entry.date) === selectedYear),
   ).sort(byDate);
   if (entries.length === 0) return empty;
+  const complete = entries.filter((entry) => !isCurrentMonth(entry));
+  const netWorths = entries.map((entry) => entry.netWorth || 0);
+  const highest = Math.max(...netWorths);
+  const lowest = Math.min(...netWorths);
+  if (complete.length === 0) return { ...empty, highest, lowest };
 
   // Monthly changes; January compares against the prior year's ending balance
-  const monthlyChanges = entries.map((entry, idx) => {
+  const monthlyChanges = complete.map((entry, idx) => {
     const monthIndex = isoMonth(entry.date) - 1;
     let prevNetWorth = 0;
 
     if (idx > 0) {
-      prevNetWorth = entries[idx - 1].netWorth || 0;
+      prevNetWorth = complete[idx - 1].netWorth || 0;
     } else if (monthIndex === 0) {
       if (PRIOR_YEAR_ENDING_BALANCES[selectedYear] !== undefined) {
         prevNetWorth = PRIOR_YEAR_ENDING_BALANCES[selectedYear];
@@ -157,7 +166,7 @@ export const getYearStats = (netWorthHistory, selectedYear) => {
 
   // Complete past years divide by 12; in-progress years by the actual month count
   const isCompleteYear =
-    selectedYear < new Date().getFullYear() && entries.length === 12;
+    selectedYear < new Date().getFullYear() && complete.length === 12;
   const avgDivisor = isCompleteYear ? 12 : monthlyChanges.length;
 
   const avgChange =
@@ -165,14 +174,12 @@ export const getYearStats = (netWorthHistory, selectedYear) => {
   const avgChangePercent =
     monthlyChanges.reduce((sum, m) => sum + m.changePercent, 0) / avgDivisor;
 
-  const netWorths = entries.map((entry) => entry.netWorth || 0);
-
   return {
     bestMonth,
     worstMonth,
     avgChange,
     avgChangePercent,
-    highest: Math.max(...netWorths),
-    lowest: Math.min(...netWorths),
+    highest,
+    lowest,
   };
 };

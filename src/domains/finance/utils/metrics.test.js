@@ -56,9 +56,10 @@ describe("getMonthlyChartData", () => {
     ]);
   });
 
-  it("excludes the in-progress current month", () => {
+  it("ends with the current month so far, marked", () => {
     expect(getMonthlyChartData(history, 2026)).toEqual([
-      { month: "October", netWorth: 2000 },
+      { month: "October", netWorth: 2000, isCurrentMonth: false },
+      { month: "November", netWorth: 2500, isCurrentMonth: true },
     ]);
   });
 });

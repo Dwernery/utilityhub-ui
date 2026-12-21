@@ -1,17 +1,13 @@
-import {
-  byDate,
-  isoMonth,
-  isoYear,
-  previousMonthIso,
-} from "../../../lib/dates";
+import { byDate, isoYear, previousMonthIso } from "../../../lib/dates";
 
 /**
  * Numbers for the home page's Finances card. Mirrors utility-hub-mobile's
  * lib/finance/utils/homeSummary.ts (which was ported from this card).
  *
- * - netWorth: the latest *complete* month this year
+ * - netWorth: the latest month this year, the current one so far included
+ *   (before this year has one, last year's latest)
  * - dollarChange / percentChange: vs. the previous year's December snapshot
- * - projectedNetWorth: latest snapshot + unpaid income − unpaid expenses
+ * - projectedNetWorth: netWorth + unpaid income − unpaid expenses
  * - accountChanges: non-liability accounts in the latest snapshot vs. the
  *   calendar month before it (change/percentChange null when it had none)
  */
@@ -20,14 +16,12 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
 
-  const entriesForYear = all
-    .filter((e) => isoYear(e.date) === currentYear)
+  const thisMonth = `${currentYear}-${String(currentMonth).padStart(2, "0")}`;
+  const upToNow = all
+    .filter((e) => e.date.slice(0, 7) <= thisMonth)
     .sort(byDate);
-  const fullMonths = entriesForYear.filter(
-    (e) => isoMonth(e.date) !== currentMonth,
-  );
-  const latestFullMonthEntry = fullMonths.at(-1) ?? null;
-  const latestEntry = entriesForYear.at(-1) ?? null;
+  const latestEntry =
+    upToNow.filter((e) => isoYear(e.date) === currentYear).at(-1) ?? null;
 
   // Account changes vs. the calendar month directly before the latest snapshot
   let accountChanges = [];
@@ -53,7 +47,8 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
       });
   }
 
-  if (!latestFullMonthEntry) {
+  const headline = latestEntry ?? upToNow.at(-1) ?? null;
+  if (!headline) {
     return {
       netWorth: 0,
       dollarChange: 0,
@@ -64,7 +59,7 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
     };
   }
 
-  const netWorth = latestFullMonthEntry.netWorth;
+  const netWorth = headline.netWorth;
   const prevYearEnd = all.find((e) => e.date === `${currentYear - 1}-12-01`);
   const prevYearEndNetWorth = prevYearEnd?.netWorth || netWorth;
   const dollarChange = netWorth - prevYearEndNetWorth;
@@ -78,8 +73,7 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
     if (t.transactionType === "INCOME") unpaidIncome += t.amount;
     else if (t.transactionType === "EXPENSE") unpaidExpenses += t.amount;
   }
-  const projectedNetWorth =
-    (latestEntry?.netWorth || netWorth) + unpaidIncome - unpaidExpenses;
+  const projectedNetWorth = netWorth + unpaidIncome - unpaidExpenses;
   const projectedPercentChange =
     netWorth !== 0 ? ((projectedNetWorth - netWorth) / netWorth) * 100 : 0;
 
