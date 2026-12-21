@@ -167,7 +167,7 @@ export function AccountYearModal({ accountId, year, onClose }) {
                     {m.soFar && " "}
                     {m.soFar && (
                       <span className="text-xs font-medium text-slate-400">
-                        so far
+                        MTD
                       </span>
                     )}
                   </div>

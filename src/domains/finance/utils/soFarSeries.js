@@ -11,7 +11,7 @@ export function soFarSeries(rows) {
   const dashed = last?.soFar && rows.length > 1;
   return rows.map((row, i) => ({
     label: row.label,
-    tooltipLabel: row.soFar ? `${row.label} (so far)` : row.label,
+    tooltipLabel: row.soFar ? `${row.label} MTD` : row.label,
     done: row.soFar ? null : row.value,
     soFar: row.soFar || (dashed && i === rows.length - 2) ? row.value : null,
   }));

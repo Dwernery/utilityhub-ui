@@ -12,7 +12,7 @@ import { MONTH_LABELS } from "./metrics";
  *
  * - netWorth: the latest month this year, the current one so far included
  *   (before this year has one, last year's latest)
- * - currentLabel: the month netWorth is from, "December so far" for the
+ * - currentLabel: the month netWorth is from, "December MTD" for the
  *   current month (null with no data)
  * - dollarChange / percentChange: vs. the previous year's December snapshot
  * - projectedNetWorth: netWorth + unpaid income − unpaid expenses
@@ -70,7 +70,7 @@ export function financeHomeSummary(history, transactions, now = new Date()) {
 
   const netWorth = headline.netWorth;
   const currentLabel = `${MONTH_LABELS[isoMonth(headline.date) - 1]}${
-    headline.date.slice(0, 7) === thisMonth ? " so far" : ""
+    headline.date.slice(0, 7) === thisMonth ? " MTD" : ""
   }`;
   const prevYearEnd = all.find((e) => e.date === `${currentYear - 1}-12-01`);
   const prevYearEndNetWorth = prevYearEnd?.netWorth || netWorth;

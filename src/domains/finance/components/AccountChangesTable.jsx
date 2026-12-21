@@ -129,7 +129,7 @@ export function AccountChangesTable({ selectedYear }) {
       <div className="flex-1 min-h-0 overflow-y-auto" role="rowgroup">
         <p className="px-2 sm:px-4 py-2 text-[10px] sm:text-xs text-slate-500 border-b border-slate-100">
           {year.from === year.to ? year.to : `${year.from} to ${year.to}`}
-          {year.soFar && " so far"}
+          {year.soFar && " MTD"}
           {year.partial &&
             `. Account balances start in ${year.from}, so this won't match the yearly change in net worth.`}
         </p>
