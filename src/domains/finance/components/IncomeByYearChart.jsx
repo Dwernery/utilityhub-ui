@@ -29,8 +29,10 @@ export function IncomeByYearChart({ data, selectedYear, onSelectYear }) {
   return (
     <div className="flex flex-col h-full bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xl">
       <h2 className="text-xl font-bold text-slate-800 mb-4">Income by Year</h2>
+      {/* Side by side, the card stretches to the income list's height. Stacked,
+          nothing gives this box a height, so the chart sets its own minimum. */}
       <div className="flex-1 min-h-[220px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minHeight={220}>
           <BarChart
             data={data}
             margin={{ top: 5, right: 5, left: isPhone ? -15 : 0, bottom: 5 }}
